@@ -26,7 +26,8 @@ class WallpaperWorker(appContext: Context, workerParams: WorkerParameters) :
 
         try {
             val generator = TimeGridGenerator(applicationContext)
-            val bitmap = generator.generate(startDate)
+            val config = com.example.wofy.data.model.WofyConfig(birthDate = startDate)
+            val bitmap = generator.generate(config)
 
             val wallpaperManager = WallpaperManager.getInstance(applicationContext)
             // Set for both lock screen and home screen (or just lock screen if API 24+)

@@ -9,11 +9,11 @@ import com.example.wofy.data.model.GridStyle
 import com.example.wofy.data.model.TextPosition
 import com.example.wofy.data.model.WofyConfig
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
-import kotlin.math.ceil
-import kotlin.math.sqrt
 
-class TimeGridGenerator(private val context: Context) {
+class TimeGridGenerator(
+    private val context: Context,
+    private val timeCalculator: TimeCalculator = TimeCalculator()
+) {
 
     fun generate(config: WofyConfig): Bitmap {
         val displayMetrics = context.resources.displayMetrics
@@ -86,7 +86,9 @@ class TimeGridGenerator(private val context: Context) {
         val cellPadding = cellSize * 0.1f
         val boxSize = cellSize - (2 * cellPadding)
 
-        val weeksLived = ChronoUnit.WEEKS.between(config.birthDate, currentDate).toInt()
+        val weeksLived = timeCalculator.filledWeeksOfLifeCells(
+            config.birthDate, config.lifeExpectancy, currentDate
+        )
         var currentWeekIndex = 0
 
         val gridHeight = rows * cellSize
@@ -120,12 +122,11 @@ class TimeGridGenerator(private val context: Context) {
         currentDate: LocalDate
     ) {
         val year = currentDate.year
-        val isLeapYear = currentDate.isLeapYear
-        val totalDays = if (isLeapYear) 366 else 365
+        val totalDays = timeCalculator.totalDaysInYear(year)
 
         // Calculate grid dimensions (approximately square)
         val cols = 20
-        val rows = ceil(totalDays.toDouble() / cols).toInt()
+        val rows = timeCalculator.rowsForDaysOfYearGrid(year, cols)
 
         val margin = 50f
         val availableWidth = width - (2 * margin)
@@ -139,7 +140,7 @@ class TimeGridGenerator(private val context: Context) {
         val boxSize = cellSize - (2 * cellPadding)
 
         val startOfYear = LocalDate.of(year, 1, 1)
-        val dayOfYear = currentDate.dayOfYear
+        val dayOfYear = timeCalculator.dayOfYear(currentDate)
 
         val gridWidth = cols * cellSize
         val gridHeight = rows * cellSize
@@ -195,8 +196,7 @@ class TimeGridGenerator(private val context: Context) {
         val boxSize = cellSize - (2 * cellPadding)
 
         val startOfYear = LocalDate.of(year, 1, 1)
-        val weekOfYear = ((ChronoUnit.DAYS.between(startOfYear, currentDate) / 7) + 1).toInt()
-            .coerceAtMost(totalWeeks)
+        val weekOfYear = timeCalculator.filledWeeksOfYearCells(currentDate, totalWeeks)
 
         val gridWidth = cols * cellSize
         val gridHeight = rows * cellSize
@@ -240,10 +240,12 @@ class TimeGridGenerator(private val context: Context) {
 
         val lines = mutableListOf<String>()
 
-        val daysLived = ChronoUnit.DAYS.between(config.birthDate, currentDate)
-        val totalDays = config.lifeExpectancy * 365L
-        val daysRemaining = (totalDays - daysLived).coerceAtLeast(0)
-        val percentage = ((daysLived.toDouble() / totalDays) * 100).coerceIn(0.0, 100.0)
+        val stats = timeCalculator.lifeStats(
+            config.birthDate, config.lifeExpectancy, currentDate
+        )
+        val daysLived = stats.daysLived
+        val daysRemaining = stats.daysRemaining
+        val percentage = stats.percentage
 
         if (config.textOverlay.showDaysLived) {
             lines.add("$daysLived days lived")
