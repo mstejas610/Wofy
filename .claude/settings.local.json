@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx skills add alinaqi/claude-bootstrap@android-java -g -y)",
+      "Bash(npx skills:*)"
+    ]
+  }
+}

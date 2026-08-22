@@ -25,14 +25,14 @@ class MainActivity : AppCompatActivity() {
         val btnSetWallpaper = findViewById<Button>(R.id.btnSetWallpaper)
         val datePicker = findViewById<DatePicker>(R.id.startDatePicker)
 
-        // Initialize DatePicker to current date or saved date (TODO: Load from DataStore)
+        // Load saved date if exists, otherwise use current date
+        val sharedPref = getSharedPreferences("WofY_Prefs", Context.MODE_PRIVATE)
         val calendar = Calendar.getInstance()
-        datePicker.init(
-            calendar.get(Calendar.YEAR),
-            calendar.get(Calendar.MONTH),
-            calendar.get(Calendar.DAY_OF_MONTH),
-            null
-        )
+        val savedYear = sharedPref.getInt("start_year", calendar.get(Calendar.YEAR))
+        val savedMonth = sharedPref.getInt("start_month", calendar.get(Calendar.MONTH))
+        val savedDay = sharedPref.getInt("start_day", calendar.get(Calendar.DAY_OF_MONTH))
+        
+        datePicker.init(savedYear, savedMonth, savedDay, null)
 
         btnSetWallpaper.setOnClickListener {
             val day = datePicker.dayOfMonth
