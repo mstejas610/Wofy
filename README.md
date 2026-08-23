@@ -11,7 +11,12 @@ Unlike existing solutions that hide basic functionality behind subscriptions, Wo
 ## ✨ What WofY Does
 
 - Displays a time-based grid wallpaper on the lock screen
-- Visualizes progress (days / weeks / year) at a glance
+- **Three grid styles:**
+  - 🕐 **Weeks of Life** — 52 columns × life-expectancy rows (~80 years of life in weeks)
+  - 📅 **Days of Year** — 20-column grid of the current year (leap-year aware)
+  - 🔢 **Weeks of Year** — compact 13×4 year-progress grid
+- **Six built-in color themes:** Default Dark, OLED Pure, Warm Sepia, Cool Blue, Forest Green, Sunset Orange
+- Optional text overlays: days lived, days remaining, percentage complete (6 position options)
 - Highlights the current day clearly
 - Updates automatically with minimal background work
 - Works fully offline after setup
@@ -58,13 +63,35 @@ Most lock-screen wallpaper apps today:
 
 ## ⚙️ How It Works
 
-1. User configures their start date and display preferences.
-2. Time data is generated locally on the device.
-3. A single bitmap is rendered using Android's Canvas API.
-4. The wallpaper is saved to private app storage.
+1. User configures their birth date and display preferences (grid style, theme, text overlay).
+2. Configuration is persisted in Jetpack DataStore (with automatic migration from legacy SharedPreferences).
+3. Time data is computed locally by `TimeCalculator` — a pure Kotlin class with zero Android dependencies.
+4. A single bitmap is rendered using Android's Canvas API.
 5. WorkManager schedules minimal updates (daily).
 6. The lock-screen wallpaper is updated.
 7. The process exits — no background services remain.
+
+---
+
+## 🧪 Testing
+
+WofY keeps all date/grid math in pure Kotlin so it can be simulated without an emulator:
+
+```bash
+# Run the JVM unit test suite
+./gradlew :app:testDebugUnitTest
+```
+
+`TimeCalculatorSimulationTest` runs 17 simulation scenarios: leap-year birthdays, future birth dates, past-life-expectancy clamping, week-53 folding, century leap rules, and a full-life monotonic sweep (~29,200 simulated days).
+
+---
+
+## 🌿 Git Workflow
+
+- `main` — stable baseline
+- `dev` — integration branch; feature branches merge here first
+- `feature/*` — one branch per feature
+- `test/*` — test & simulation branches
 
 ---
 
@@ -105,14 +132,20 @@ Most lock-screen wallpaper apps today:
 
 ---
 
-## 🗺️ Planned Enhancements
+## 🗺️ Roadmap
 
-- Multiple grid styles (days / weeks / year)
-- Custom color themes
-- Monochrome / OLED-friendly mode
-- Optional text overlays (days left, percentage)
+**Recently shipped ✅**
+- Multiple grid styles (weeks of life / days of year / weeks of year)
+- Six custom color themes (incl. OLED-friendly mode)
+- Optional text overlays (days left, days remaining, percentage) with position control
+- DataStore-backed config with legacy migration
+- Pure-Kotlin `TimeCalculator` + 17-test simulation suite
+
+**Coming next 🚧**
+- In-app theme & style picker UI
 - Premium aesthetic packs
 - One-time purchase or simple premium tier
+- Home-screen wallpaper toggle wiring (`WofyConfig.setHomeScreen`)
 
 ---
 
