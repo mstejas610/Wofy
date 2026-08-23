@@ -6,6 +6,13 @@ WofY is an Android-native lock-screen wallpaper app inspired by the Life Calenda
 
 Unlike existing solutions that hide basic functionality behind subscriptions, WofY is built to be lightweight, transparent, and efficient, while still becoming a paid product users genuinely want.
 
+<p align="center">
+  <a href="https://github.com/mstejas610/WofY/actions/workflows/ci.yml">
+    <img src="https://github.com/mstejas610/WofY/actions/workflows/ci.yml/badge.svg?branch=dev" alt="CI status" />
+  </a>
+  <img src="https://img.shields.io/badge/tests-17%20simulations-brightgreen" alt="Tests" />
+</p>
+
 ---
 
 ## ✨ What WofY Does
